@@ -25,7 +25,7 @@ namespace Narazaka.VRChat.CompressedIntParameters.Editor
 
         void Pass(BuildContext ctx)
         {
-            foreach (var ciParameters in ctx.AvatarRootObject.GetComponentsInChildren<CompressedIntParameters>())
+            foreach (var ciParameters in ctx.AvatarRootObject.GetComponentsInChildren<CompressedIntParameters>(true))
             {
                 var gameObject = ciParameters.gameObject;
                 var maParameters = gameObject.GetComponent<ModularAvatarParameters>();
