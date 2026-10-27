@@ -21,6 +21,8 @@ https://github.com/Narazaka/CompressedIntParameters/releases/latest から `net.
 
 ## Changelog
 
+- 1.1.1
+  - 非アクティブなコンポーネントが処理されない問題を修正
 - 1.1.0
   - float対応し、パッケージ・コンポーネント名をCompressed Parametersに変更。
 - 1.1.0-beta.5
