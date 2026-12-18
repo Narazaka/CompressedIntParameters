@@ -27,7 +27,7 @@ namespace Narazaka.VRChat.CompressedIntParameters.Tests
                 defaultValue = 3,
                 saved = true,
             };
-            var result = c.ToParameterConfigs().ToArray();
+            var result = c.ToIntParameterConfigs().ToArray();
             Assert.AreEqual(4, result.Length); // 3 bits + 1 original
             Assert.AreEqual("Foo.bit.0", result[0].nameOrPrefix);
             Assert.AreEqual(ParameterSyncType.Bool, result[0].syncType);
@@ -40,6 +40,56 @@ namespace Narazaka.VRChat.CompressedIntParameters.Tests
             Assert.AreEqual(ParameterSyncType.Int, result[3].syncType);
             Assert.IsTrue(result[3].localOnly);
         }
+
+        [Test]
+        public void ToParameterConfigs_Int_OneBit_KeepsLegacyForm()
+        {
+            var result = new CompressedParameterConfig { name = "Foo", maxValue = 1 }.ToParameterConfigs().ToArray();
+            Assert.AreEqual(2, result.Length);
+            Assert.AreEqual(ParameterSyncType.Bool, result[0].syncType);
+            Assert.IsTrue(result[1].localOnly);
+        }
+
+        [Test]
+        public void ToParameterConfigs_Float_NonNativeSteps_KeepsLegacyForm()
+        {
+            var result = new CompressedParameterConfig { type = CompressedParameterType.Float, name = "Foo", stepCount = 16 }.ToParameterConfigs().ToArray();
+            Assert.AreEqual(5, result.Length);
+            Assert.IsTrue(result[4].localOnly);
+        }
+
+#if CIP_SDK_BIT_WIDTH && CIP_MA_BIT_WIDTH
+        [Test]
+        public void ToParameterConfigs_Representation_IsExplicit()
+        {
+            Assert.AreEqual(ParameterRepresentation.Unsigned, new CompressedParameterConfig { name = "I", maxValue = 5 }.ToParameterConfigs().Single().representation);
+            Assert.AreEqual(ParameterRepresentation.Signed, new CompressedParameterConfig { type = CompressedParameterType.Float, name = "F", stepCount = 15 }.ToParameterConfigs().Single().representation);
+            Assert.AreEqual(ParameterRepresentation.Unsigned, new CompressedParameterConfig { type = CompressedParameterType.Float, name = "F", stepCount = 15, floatMinValue = 0f }.ToParameterConfigs().Single().representation);
+        }
+
+        [Test]
+        public void ToParameterConfigs_Int_UsesNativeBitWidth()
+        {
+            var c = new CompressedParameterConfig { name = "Foo", maxValue = 5 };
+            var result = c.ToParameterConfigs().ToArray();
+            Assert.AreEqual(1, result.Length);
+            Assert.AreEqual(3, result[0].bitWidth);
+            Assert.AreEqual(ParameterSyncType.Int, result[0].syncType);
+            Assert.IsFalse(result[0].localOnly);
+        }
+
+        [Test]
+        public void NativeBitWidth_Float_OnlyForPowerOfTwoMinusOneSteps()
+        {
+            Assert.IsTrue(new CompressedParameterConfig { type = CompressedParameterType.Float, stepCount = 15 }.TryGetNativeBitWidth(out var w, out var u));
+            Assert.AreEqual(4, w);
+            Assert.IsFalse(u);
+            Assert.IsTrue(new CompressedParameterConfig { type = CompressedParameterType.Float, stepCount = 7, floatMinValue = 0f }.TryGetNativeBitWidth(out _, out u));
+            Assert.IsTrue(u);
+            Assert.IsFalse(new CompressedParameterConfig { type = CompressedParameterType.Float, stepCount = 16 }.UseNativeBitWidth);
+            Assert.IsFalse(new CompressedParameterConfig { type = CompressedParameterType.Float, stepCount = 15, floatMinValue = -0.5f }.UseNativeBitWidth);
+        }
+#endif
 
         [Test]
         public void FloatStep_TwoEndsInclusive()

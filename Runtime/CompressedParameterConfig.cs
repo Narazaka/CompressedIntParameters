@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Narazaka.VRChat.CompressedIntParameters.Editor")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Narazaka.VRChat.CompressedIntParameters.Tests.Editor")]
 
 namespace Narazaka.VRChat.CompressedIntParameters
 {
@@ -108,17 +109,65 @@ namespace Narazaka.VRChat.CompressedIntParameters
         public float floatMinValue = -1f;
         public float floatMaxValue = 1f;
         // Float 専用: 段階数 (2..128)。bits は Bits(stepCount - 1) で導出
-        public int stepCount = 16;
+        public int stepCount = 15;
 
         public static int Bits(int maxValue) => maxValue == 0 ? 0 : Mathf.CeilToInt(Mathf.Log(maxValue + 1, 2));
 
+#if CIP_SDK_BIT_WIDTH && CIP_MA_BIT_WIDTH
+        public static readonly bool NativeBitWidthAvailable = true;
+#else
+        public static readonly bool NativeBitWidthAvailable = false;
+#endif
+
+        public bool TryGetNativeBitWidth(out int bitWidth, out bool unsignedFloat)
+        {
+            bitWidth = 0;
+            unsignedFloat = false;
+            if (!NativeBitWidthAvailable) return false;
+            if (type == CompressedParameterType.Float)
+            {
+                if (floatMinValue == -1f && floatMaxValue == 1f) unsignedFloat = false;
+                else if (floatMinValue == 0f && floatMaxValue == 1f) unsignedFloat = true;
+                else return false;
+                bitWidth = Bits(stepCount);
+                return stepCount == (1 << bitWidth) - 1 && bitWidth >= 2 && bitWidth <= 8;
+            }
+            if (maxValue < 1) return false;
+            bitWidth = Bits(maxValue);
+            return bitWidth >= 2 && bitWidth <= 8;
+        }
+
+        public bool UseNativeBitWidth => TryGetNativeBitWidth(out _, out _);
+
         public IEnumerable<ParameterConfig> ToParameterConfigs()
         {
+#if CIP_SDK_BIT_WIDTH && CIP_MA_BIT_WIDTH
+            if (TryGetNativeBitWidth(out var bitWidth, out var unsignedFloat))
+            {
+                return new[]
+                {
+                    new ParameterConfig
+                    {
+                        nameOrPrefix = name,
+                        remapTo = remapTo,
+                        internalParameter = internalParameter,
+                        isPrefix = false,
+                        syncType = type == CompressedParameterType.Float ? ParameterSyncType.Float : ParameterSyncType.Int,
+                        localOnly = false,
+                        bitWidth = bitWidth,
+                        representation = type == CompressedParameterType.Float && !unsignedFloat ? ParameterRepresentation.Signed : ParameterRepresentation.Unsigned,
+                        defaultValue = defaultValue,
+                        saved = saved,
+                        hasExplicitDefaultValue = hasExplicitDefaultValue,
+                    },
+                };
+            }
+#endif
             if (type == CompressedParameterType.Float) return ToFloatParameterConfigs();
             return ToIntParameterConfigs();
         }
 
-        IEnumerable<ParameterConfig> ToIntParameterConfigs()
+        internal IEnumerable<ParameterConfig> ToIntParameterConfigs()
         {
             if (maxValue == 0) yield break;
             var defaultValueInt = Mathf.RoundToInt(defaultValue);

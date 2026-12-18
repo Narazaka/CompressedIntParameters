@@ -31,6 +31,8 @@ namespace Narazaka.VRChat.CompressedIntParameters.Editor
                 {
                     var max = parameters.GetArrayElementAtIndex(i).FindPropertyRelative(nameof(CompressedParameterConfig.floatMaxValue));
                     if (max.floatValue == 0f) max.floatValue = 1f;
+                    var stepCount = parameters.GetArrayElementAtIndex(i).FindPropertyRelative(nameof(CompressedParameterConfig.stepCount));
+                    if (stepCount.intValue == 0) stepCount.intValue = 15;
                 }
             }
             serializedObject.ApplyModifiedProperties();

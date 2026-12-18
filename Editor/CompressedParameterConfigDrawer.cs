@@ -123,11 +123,40 @@ namespace Narazaka.VRChat.CompressedIntParameters.Editor
             EditorGUI.ToggleLeft(line, T.Synced.GUIContent, true);
             EditorGUI.EndDisabledGroup();
             EditorGUIUtility.labelWidth = 0;
+
+            if (ShowNativeWarning(property))
+            {
+                position.y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+                position.height = WarningHeight(position.width);
+                EditorGUI.HelpBox(position, T.NativeFloatWarning, MessageType.Warning);
+            }
         }
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
-            return EditorGUIUtility.singleLineHeight * 3 + EditorGUIUtility.standardVerticalSpacing * 2;
+            var height = EditorGUIUtility.singleLineHeight * 3 + EditorGUIUtility.standardVerticalSpacing * 2;
+            if (ShowNativeWarning(property)) height += EditorGUIUtility.standardVerticalSpacing + WarningHeight(EditorGUIUtility.currentViewWidth - 20);
+            return height;
+        }
+
+        static float WarningHeight(float width)
+        {
+            const float iconWidth = 40;
+            return Mathf.Max(42, EditorStyles.helpBox.CalcHeight(new GUIContent((string)T.NativeFloatWarning), Mathf.Max(0, width - iconWidth)));
+        }
+
+        static bool ShowNativeWarning(SerializedProperty property)
+        {
+            if (!CompressedParameterConfig.NativeBitWidthAvailable) return false;
+            if (property.FindPropertyRelative(nameof(CompressedParameterConfig.type)).enumValueIndex != (int)CompressedParameterType.Float) return false;
+            var config = new CompressedParameterConfig
+            {
+                type = CompressedParameterType.Float,
+                floatMinValue = property.FindPropertyRelative(nameof(CompressedParameterConfig.floatMinValue)).floatValue,
+                floatMaxValue = property.FindPropertyRelative(nameof(CompressedParameterConfig.floatMaxValue)).floatValue,
+                stepCount = property.FindPropertyRelative(nameof(CompressedParameterConfig.stepCount)).intValue,
+            };
+            return !config.UseNativeBitWidth;
         }
 
         void ToggleLeft(Rect position, SerializedProperty property, GUIContent label)
@@ -157,6 +186,9 @@ namespace Narazaka.VRChat.CompressedIntParameters.Editor
             public static istring Steps = new istring("Steps", "段階");
             public static istring Min = new istring("Min", "最小");
             public static istring Max = new istring("Max", "最大");
+            public static istring NativeFloatWarning = new istring(
+                "Cannot use the SDK's native bit width. Requires range [-1,1] or [0,1] and Steps of 2^n-1 (3, 7, 15, 31, 63, 127). Falling back to the legacy bit-split method.",
+                "SDK標準のビット数指定を使えません。範囲が[-1,1]か[0,1]で、段階が2^n-1(3, 7, 15, 31, 63, 127)の場合のみ使えます。従来のビット分割方式で動作します。");
         }
     }
 }

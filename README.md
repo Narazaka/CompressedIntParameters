@@ -19,6 +19,13 @@ https://github.com/Narazaka/CompressedIntParameters/releases/latest から `net.
 
 `Compressed Parameters` をAdd Componentし、`MA Parameters` と同じように使用します。
 
+VRChat SDK 3.10.6以降かつModular Avatar 1.19.0以降では、以下の場合にSDK標準のビット数指定で同期します（変換用のアニメーターレイヤーを生成しません）。
+
+- Int: 最大値が2以上
+- Float: 範囲が[-1,1]か[0,1]で、段階が3, 7, 15, 31, 63, 127のいずれか
+
+それ以外の場合はboolパラメーターに分割して同期します。
+
 ## Changelog
 
 - 1.1.1

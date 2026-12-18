@@ -21,18 +21,27 @@ namespace Narazaka.VRChat.CompressedIntParameters.Editor
         {
             return _component.parameters
                 .SelectMany(p => p.ToParameterConfigs())
-                .Select(p => new ProvidedParameter(
-                    p.nameOrPrefix,
-                    ParameterNamespace.Animator,
-                    _component,
-                    CompressedIntParametersPlugin.Instance,
-                    p.syncType == ParameterSyncType.Bool ? AnimatorControllerParameterType.Bool : p.syncType == ParameterSyncType.Float ? AnimatorControllerParameterType.Float : AnimatorControllerParameterType.Int
-                    )
+                .Select(p =>
                 {
-                    DefaultValue = p.defaultValue,
-                    IsHidden = p.internalParameter,
-                    IsAnimatorOnly = false,
-                    WantSynced = !p.localOnly,
+                    var provided = new ProvidedParameter(
+                        p.nameOrPrefix,
+                        ParameterNamespace.Animator,
+                        _component,
+                        CompressedIntParametersPlugin.Instance,
+                        p.syncType == ParameterSyncType.Bool ? AnimatorControllerParameterType.Bool : p.syncType == ParameterSyncType.Float ? AnimatorControllerParameterType.Float : AnimatorControllerParameterType.Int
+                        )
+                    {
+                        DefaultValue = p.defaultValue,
+                        IsHidden = p.internalParameter,
+                        IsAnimatorOnly = false,
+                        WantSynced = !p.localOnly,
+                    };
+#if CIP_MA_BIT_WIDTH && CIP_NDMF_BIT_WIDTH
+                    if (p.bitWidth != 0) provided.NumericBitWidth = p.bitWidth;
+                    if (p.representation == ParameterRepresentation.Unsigned) provided.Signedness = ParameterSignedness.Unsigned;
+                    else if (p.representation == ParameterRepresentation.Signed) provided.Signedness = ParameterSignedness.Signed;
+#endif
+                    return provided;
                 });
         }
 

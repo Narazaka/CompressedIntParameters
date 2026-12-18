@@ -51,6 +51,7 @@ namespace Narazaka.VRChat.CompressedIntParameters.Editor
         AnimatorController GenerateAnimator(CompressedIntParameters ciParameters)
         {
             var layers = ciParameters.parameters
+                .Where(p => !p.UseNativeBitWidth)
                 .Where(p => p.type == CompressedParameterType.Int ? p.maxValue > 0 : p.stepCount > 0)
                 .SelectMany(p => p.type == CompressedParameterType.Float
                     ? new[] { MakeFloatLocalLayer(p), MakeFloatRemoteLayer(p) }

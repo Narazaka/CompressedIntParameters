@@ -24,6 +24,17 @@
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.avatars",
+            "expression": "3.10.6",
+            "define": "CIP_SDK_BIT_WIDTH"
+        },
+        {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "1.19.0-beta.0",
+            "define": "CIP_MA_BIT_WIDTH"
+        }
+    ],
     "noEngineReferences": false
 }
