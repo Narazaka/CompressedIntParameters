@@ -49,3 +49,6 @@ jobs:
           - unity: 2022.3.22f1
             ma: 1.16.2
             vrcsdk-version: 3.10.3
+          - unity: 2022.3.22f1
+            ma: 1.19.0
+            vrcsdk-version: 3.10.6
