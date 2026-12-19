@@ -28,6 +28,9 @@ VRChat SDK 3.10.6以降かつModular Avatar 1.19.0以降では、以下の場合
 
 ## Changelog
 
+- 1.2.0-beta.0
+  - VRChat SDK 3.10.6以降かつModular Avatar 1.19.0以降で、SDK標準のビット数指定による同期に対応
+  - Floatの段階の初期値を16から15に変更
 - 1.1.1
   - 非アクティブなコンポーネントが処理されない問題を修正
 - 1.1.0
